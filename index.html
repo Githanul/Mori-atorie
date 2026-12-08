@@ -26,6 +26,7 @@
   --shadow:rgba(0,0,0,.6);
   --chip-idea:#E2B366; --chip-wip:#4B89FF; --chip-hold:#78829A; --chip-planned:#9B7BF0; --chip-done:#3FBE92;
   --radius:20px;
+  --tabH:62px;
   --stella:#4B89FF; --stella2:#8B5CF6; --mint:#6EE7B7;
   --bezel:#3A4152;
   --notecard:#1C2230; --noteline:rgba(255,255,255,.16);
@@ -73,12 +74,6 @@
 :root .iconbtn[aria-pressed="true"]{border-color:rgba(120,160,255,.5);color:#BFD3FF}
 :root .chip{background:#141822;border-color:rgba(255,255,255,.07)}
 :root .chip.on{border-color:rgba(120,160,255,.5);background:rgba(75,137,255,.14);color:#DCE8FF}
-:root .dockbtn{
-  background:linear-gradient(180deg,#181D27,#12161E);
-  border-color:rgba(255,255,255,.07);
-  box-shadow:0 10px 26px rgba(0,0,0,.34);
-}
-:root .dockbtn:hover{border-color:rgba(120,160,255,.38);box-shadow:0 10px 30px rgba(75,137,255,.16)}
 :root .toast{background:#E9EEF8;color:#0B0D12;box-shadow:0 14px 34px rgba(0,0,0,.5)}
 :root input,:root textarea,:root select{
   background:#0F131B;border-color:rgba(255,255,255,.09);
@@ -99,7 +94,6 @@ body{
   color:var(--ink); background:var(--paper);
   line-height:1.5; overflow-x:hidden;
   -webkit-text-size-adjust:100%;
-  padding-bottom:env(safe-area-inset-bottom);
 }
 body::before{
   content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
@@ -116,7 +110,7 @@ h1,h2,h3,h4{margin:0;font-weight:700}
 .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-feature-settings:"tnum"}
 
 /* ---------- shell ---------- */
-.app{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:0 12px calc(10px + env(safe-area-inset-bottom))}
+.app{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:0 12px calc(var(--tabH) + 20px + env(safe-area-inset-bottom))}
 .topbar{display:flex;align-items:center;gap:10px;padding:14px 4px 6px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 200px}
 .brand .seal{
@@ -166,22 +160,42 @@ h1,h2,h3,h4{margin:0;font-weight:700}
 .chip b{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink)}
 .chip .dot{width:7px;height:7px;border-radius:50%}
 
-/* ---------- dock ---------- */
-.dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
-.dockbtn{
-  display:flex;flex-direction:column;align-items:flex-start;gap:2px;
-  padding:11px 10px 10px;border-radius:16px;border:1px solid var(--line);
-  background:var(--card);text-align:left;box-shadow:0 2px 0 rgba(0,0,0,.04);
-  min-width:0;
+/* ---------- 하단 고정 탭 바 (피클 앱 스타일) ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:70;
+  height:calc(var(--tabH) + env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;
+  padding:0 4px calc(env(safe-area-inset-bottom));
+  background:rgba(11,13,18,.88);
+  -webkit-backdrop-filter:blur(20px) saturate(150%);
+  backdrop-filter:blur(20px) saturate(150%);
+  border-top:1px solid rgba(255,255,255,.08);
+  box-shadow:0 -12px 34px rgba(0,0,0,.5), 0 -1px 0 rgba(120,160,255,.08) inset;
 }
-.dockbtn:active{transform:translateY(1px)}
-.dockbtn .em{font-size:17px;line-height:1.1}
-.dockbtn .lbl{font-family:Gaegu,sans-serif;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.dockbtn .cap{font-size:10.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tab{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-width:0;padding:6px 2px 4px;border-radius:14px;color:#7F8AA0;
+  transition:color .16s,background .16s;
+}
+.tab:active{transform:scale(.97)}
+.tab .em{font-size:18px;line-height:1;filter:grayscale(.55) opacity(.8);transition:filter .16s,transform .16s}
+.tab .lb{font-size:10.5px;font-weight:700;letter-spacing:.1px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tab[aria-current="page"]{color:#EAF1FF}
+.tab[aria-current="page"] .em{filter:none;transform:translateY(-1px)}
+.tab[aria-current="page"] .lb{font-weight:800}
+.tab[aria-current="page"]::before{
+  content:"";position:absolute;top:0;left:50%;width:20px;height:2.5px;margin-left:-10px;border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,#4B89FF,#8B5CF6);box-shadow:0 0 12px rgba(75,137,255,.85);
+}
+.tab[aria-current="page"]::after{
+  content:"";position:absolute;inset:4px 6px;border-radius:14px;z-index:-1;
+  background:radial-gradient(60% 80% at 50% 100%,rgba(75,137,255,.18),transparent 72%);
+}
 
 /* ---------- panels ---------- */
 .panel{
-  position:fixed;inset:0;z-index:50;background:var(--paper);
+  position:fixed;left:0;right:0;top:0;bottom:calc(var(--tabH) + env(safe-area-inset-bottom));z-index:50;background:var(--paper);
   transform:translateY(102%);transition:transform .38s cubic-bezier(.22,.9,.24,1);
   overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;
 }
@@ -203,7 +217,7 @@ h1,h2,h3,h4{margin:0;font-weight:700}
 .pbody{padding:12px max(12px,env(safe-area-inset-left)) 20px;flex:1}
 .pfoot{
   position:sticky;bottom:0;display:flex;align-items:center;gap:8px;
-  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  padding:10px 14px;
   background:var(--paper);
   background:color-mix(in srgb,var(--paper) 94%,transparent);
   backdrop-filter:blur(6px);border-top:1px solid var(--line2);
@@ -378,7 +392,7 @@ input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--ink2) 65%
 
 /* ---------- toast ---------- */
 .toast{
-  position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  position:fixed;left:50%;bottom:calc(var(--tabH) + 18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
   background:var(--ink);color:var(--paper);border-radius:999px;padding:9px 16px;font-size:12.5px;z-index:99;
   opacity:0;pointer-events:none;transition:.25s;box-shadow:0 8px 24px rgba(0,0,0,.22);max-width:calc(100% - 32px);text-align:center;
 }
@@ -629,6 +643,50 @@ button.tag:hover{border-color:rgba(150,180,255,.6)}
 .heart:active .hh{transform:scale(1.25)}
 .heart[aria-pressed="true"] .hh{color:#FF5C8A;text-shadow:0 0 10px rgba(255,92,138,.7)}
 
+/* ---------- 트렌드 소재 · 첫 화면 가로 레일 ---------- */
+.trends.home-trends{margin:8px 0 10px;padding:0 2px}
+.tcount{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:2px;border-radius:999px;
+  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;color:#9EC0FF;
+  background:rgba(75,137,255,.12);border:1px solid rgba(120,160,255,.26);vertical-align:middle}
+.trail{
+  display:flex;flex-direction:row;gap:9px;min-width:0;
+  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-left:2px;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  padding:2px 12px 8px 2px;scrollbar-width:none;
+}
+.trail::-webkit-scrollbar{height:0}
+.trail .tcard{flex:0 0 79vw;max-width:292px;scroll-snap-align:start;display:flex;flex-direction:column}
+.trail .tcard .tfoot{margin-top:auto;padding-top:8px}
+.trail .empty{flex:0 0 100%;max-width:none}
+
+/* ---------- 감정 포트폴리오 도넛 ---------- */
+.donut-slot{margin-bottom:12px}
+.donut.card{margin-bottom:14px;padding:14px 14px 12px}
+.donut-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;min-width:0}
+.donut-head .tt{flex:1;min-width:0}
+.donut-head h3{margin:0;display:flex;align-items:center;gap:6px}
+.donut-head .sub{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink2);margin-top:3px;
+  letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.donut-head .seg{flex:0 0 auto}
+.seg.tiny{padding:2px;gap:1px;border-radius:999px}
+.seg.tiny button{height:24px;padding:0 10px;font-size:11px;border-radius:999px}
+.donut-wrap{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:12px;align-items:center;min-width:0}
+.donut-ring{display:flex;align-items:center;justify-content:center;min-width:0}
+.donut-svg{display:block;width:100%;height:auto;max-width:132px;overflow:visible}
+.donut-legend{display:flex;flex-direction:column;gap:5px;min-width:0;max-width:340px}
+.dl-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto auto;align-items:center;gap:6px;font-size:12px;min-width:0}
+.dl-row i{width:9px;height:9px;border-radius:3px;display:block;flex:0 0 9px}
+.dl-row b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dl-row span{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink2);white-space:nowrap}
+.dl-row em{font-family:"JetBrains Mono",monospace;font-style:normal;font-size:11px;font-weight:700;color:#CFE0FF;
+  min-width:34px;text-align:right;white-space:nowrap}
+.dl-hint{margin:9px 0 0;font-size:10.5px;line-height:1.45;color:var(--ink2);overflow-wrap:anywhere}
+.donut .empty.slim{margin:0}
+
+/* ---------- 소재·반응 패널 안 성과 지표 ---------- */
+.panel-perf{margin:0 0 6px}
+.panel-perf .perf-head{padding:2px 2px 10px}
+
 /* ---------- 대자보 (방 안) ---------- */
 .daebo{
   position:absolute;z-index:4;left:53%;top:16%;width:41%;transform:translateZ(46px) rotate(-1.3deg);
@@ -687,16 +745,19 @@ button.tag:hover{border-color:rgba(150,180,255,.6)}
 
 /* ---------- wide ---------- */
 @media (min-width:900px){
-  .app{padding:0 20px 24px}
+  .app{padding:0 20px calc(var(--tabH) + 26px + env(safe-area-inset-bottom))}
   .topbar{padding:18px 4px 8px}
   .brand h1{font-size:27px}
   .stage{margin:0}
   .room-wrap{max-width:860px;margin:6px auto 0}
   #panel-board .wrap,#panel-dash .wrap{max-width:760px}
-  .dock{gap:10px}
-  .dockbtn{padding:13px 14px 12px}
-  .dockbtn .lbl{font-size:16px}
-  .dockbtn .cap{font-size:11.5px}
+  .tabbar{max-width:640px;margin:0 auto;border-left:1px solid rgba(255,255,255,.07);
+    border-right:1px solid rgba(255,255,255,.07);border-radius:22px 22px 0 0}
+  .tab .em{font-size:19px}
+  .tab .lb{font-size:11.5px}
+  .tcard{flex-basis:300px;max-width:300px}
+  .donut-slot{max-width:860px;margin:0 auto 12px}
+  .donut-wrap{grid-template-columns:132px minmax(0,420px);justify-content:center}
   .board{grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}
   .pbody{padding:18px 20px 28px}
   .wrap{max-width:900px}
@@ -716,11 +777,8 @@ button.tag:hover{border-color:rgba(150,180,255,.6)}
   .cuts{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:360px){
-  .dock{gap:6px}
-  .dockbtn{padding:9px 7px 8px}
-  .dockbtn .em{font-size:15px}
-  .dockbtn .lbl{font-size:12.5px}
-  .dockbtn .cap{display:none}
+  .tab .em{font-size:16px}
+  .tab .lb{font-size:9.5px}
   .brand h1{font-size:20px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -746,6 +804,17 @@ button.tag:hover{border-color:rgba(150,180,255,.6)}
   </header>
 
   <main class="room-wrap">
+    <section class="trends home-trends" id="trendBox" aria-label="트렌드 소재">
+      <div class="perf-head">
+        <div class="tt">
+          <h3><span class="sp">⚡</span> 트렌드 소재 <span class="tcount" id="trendCount">0</span></h3>
+          <div class="sub" id="trendSub">X 실시간 · 하루 두 번 (08:00 · 15:00)</div>
+        </div>
+        <a class="perf-more" href="prompt:모리 만화 작업실 트렌드 소재 지금 불러와 줘">불러오기</a>
+      </div>
+      <div class="tlist trail" id="trendList" tabindex="0" aria-label="오늘의 X 트렌드 소재 — 옆으로 밀어 보세요"></div>
+    </section>
+
     <div class="stage" id="stage">
       <div class="diorama" id="diorama">
         <div class="layer" style="--z:0px"><svg id="layer0" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
@@ -766,36 +835,18 @@ button.tag:hover{border-color:rgba(150,180,255,.6)}
     <div class="homewarn" id="homeWarn" hidden></div>
   </main>
 
-  <nav class="dock">
-    <button class="dockbtn" data-open="board"><span class="em">📜</span><span class="lbl">타임라인</span><span class="cap">인생 기록</span></button>
-    <button class="dockbtn" data-open="editor"><span class="em">🖋️</span><span class="lbl">만화 쓰기</span><span class="cap">감정·6~10컷</span></button>
-    <button class="dockbtn" data-open="dash"><span class="em">✦</span><span class="lbl">소재·반응</span><span class="cap">겹침·숫자</span></button>
-    <button class="dockbtn" data-open="archive"><span class="em">🗄️</span><span class="lbl">백업</span><span class="cap">JSON·MD</span></button>
-  </nav>
+  <section class="donut-slot" id="homeDonut" aria-label="감정 포트폴리오"></section>
 
-  <section class="perf" id="perfBox" aria-label="이번 달의 성과 지표">
-    <div class="perf-head">
-      <div class="tt">
-        <h3><span class="sp">✦</span> 이번 달의 성과 지표</h3>
-        <div class="sub" id="perfSub">—</div>
-      </div>
-      <button class="perf-more" data-open="dash">분석 전체 →</button>
-    </div>
-    <div class="rail" id="perfRail" tabindex="0" aria-label="성과 카드와 원인 분석 카드 — 옆으로 밀어 보세요"></div>
-    <div class="rail-dots" id="perfDots" aria-hidden="true"></div>
-  </section>
-  <section class="trends" id="trendBox" aria-label="트렌드 소재">
-    <div class="perf-head">
-      <div class="tt">
-        <h3><span class="sp">⚡</span> 트렌드 소재</h3>
-        <div class="sub" id="trendSub">X 실시간 · 하루 두 번 (08:00 · 15:00)</div>
-      </div>
-      <a class="perf-more" href="prompt:모리 만화 작업실 트렌드 소재 지금 불러와 줘">불러오기</a>
-    </div>
-    <div class="tlist" id="trendList"></div>
-  </section>
   <footer class="foot">6컷 만화 작업실 · <span class="mono">@jorim.oo</span> 인스타 · 스레드<br>이 기기에 자동 저장돼요 · 백업과 내보내기는 백업에서</footer>
 </div>
+
+<nav class="tabbar" id="tabbar" aria-label="작업실 메뉴">
+  <button class="tab" data-tab="home" aria-current="page"><span class="em">🏠</span><span class="lb">작업실</span></button>
+  <button class="tab" data-tab="board"><span class="em">📜</span><span class="lb">타임라인</span></button>
+  <button class="tab" data-tab="editor"><span class="em">🖋️</span><span class="lb">만화 쓰기</span></button>
+  <button class="tab" data-tab="dash"><span class="em">✦</span><span class="lb">소재·반응</span></button>
+  <button class="tab" data-tab="archive"><span class="em">🗄️</span><span class="lb">백업</span></button>
+</nav>
 
 <!-- ================= BOARD ================= -->
 <section class="panel" id="panel-board" hidden aria-label="인생 타임라인">
@@ -893,7 +944,19 @@ button.tag:hover{border-color:rgba(150,180,255,.6)}
     <div class="tt"><h2>소재·반응</h2><div class="sub">겹치는 소재 점검 · 반응 숫자</div></div>
     <a class="btn ghost sm" href="prompt:모리 만화 작업실에 등록된 @jorim.oo 인스타·스레드 링크 반응 수치 업데이트해 줘" style="flex:0 0 auto">✧ 피클에게</a>
   </div>
-  <div class="pbody"><div class="wrap" id="dashBody"></div></div>
+  <div class="pbody"><div class="wrap">
+    <section class="perf panel-perf" id="perfBox" aria-label="이번 달의 성과 지표">
+      <div class="perf-head">
+        <div class="tt">
+          <h3><span class="sp">✦</span> 이번 달의 성과 지표</h3>
+          <div class="sub" id="perfSub">—</div>
+        </div>
+      </div>
+      <div class="rail" id="perfRail" tabindex="0" aria-label="성과 카드와 원인 분석 카드 — 옆으로 민어 보세요"></div>
+      <div class="rail-dots" id="perfDots" aria-hidden="true"></div>
+    </section>
+    <div id="dashBody"></div>
+  </div></div>
 </section>
 
 <!-- ================= ARCHIVE ================= -->
@@ -1831,7 +1894,7 @@ function bindBoard() {
     if (!ep) return;
     ep.status = sel.value;
     if (ep.status === 'published' && !ep.date) ep.date = todayISO();
-    saveEp(ep); renderBoard(); renderChips(); renderHomeWarn(); renderPerf(); paintDecor();
+    saveEp(ep); renderBoard(); renderChips(); renderHomeWarn(); renderPerf(); renderDonut(); paintDecor();
     toast(statusOf(ep.status).label + '으로 옮겼어요');
   });
   host.addEventListener('input', metricInputHandler);
@@ -2079,6 +2142,118 @@ function bindPerf() {
   window.addEventListener('resize', onRailScroll);
 }
 
+/* ---------- 5.55 감정 포트폴리오 도넛 ---------- */
+var donutScope = 'month';
+var DONUT_COLORS = ['#4B89FF', '#8B5CF6', '#6EE7B7', '#E2B366', '#FF8FB1', '#5FD3E8', '#A3B1C6'];
+function donutList(scope) {
+  var mk = monthKeyOf();
+  return eps.filter(function (e) {
+    return e.status === 'published' && (scope === 'all' || epMonthKey(e) === mk);
+  });
+}
+function donutData(scope) {
+  var list = donutList(scope);
+  var counts = {}, total = 0;
+  list.forEach(function (e) {
+    var seen = {};
+    (e.emo || []).forEach(function (v) {
+      var k = String(v).trim();
+      if (!k || seen[k]) return;
+      seen[k] = 1;
+      counts[k] = (counts[k] || 0) + 1;
+      total++;
+    });
+  });
+  var items = Object.keys(counts).map(function (k) { return { k: k, n: counts[k] }; })
+    .sort(function (a, b) { return b.n - a.n || (a.k < b.k ? -1 : 1); });
+  if (items.length > 7) {
+    var rest = items.slice(6);
+    var rn = rest.reduce(function (a, x) { return a + x.n; }, 0);
+    items = items.slice(0, 6);
+    items.push({ k: '기타 ' + rest.length + '가지', n: rn });
+  }
+  items.forEach(function (it, i) { it.color = DONUT_COLORS[i % DONUT_COLORS.length]; });
+  return { eps: list.length, items: items, total: total };
+}
+function pctText(n, total) {
+  if (!total) return '0%';
+  var v = Math.round(n / total * 1000) / 10;
+  return (v % 1 === 0 ? String(Math.round(v)) : v.toFixed(1)) + '%';
+}
+function donutSVG(data, size) {
+  size = size || 132;
+  var cx = size / 2, cy = size / 2;
+  var sw = Math.round(size * 0.135);
+  var r = cx - sw / 2 - 2;
+  var C = 2 * Math.PI * r;
+  var out = '<svg viewBox="0 0 ' + size + ' ' + size + '" class="donut-svg" role="img" aria-label="감정별 발행 비중 도넛 차트">';
+  out += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="' + sw + '"/>';
+  if (data.total) {
+    var off = 0;
+    data.items.forEach(function (it) {
+      var len = C * (it.n / data.total);
+      var draw = Math.max(0.6, len - 1.4);
+      out += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + it.color + '" stroke-width="' + sw + '"' +
+        ' stroke-dasharray="' + draw.toFixed(2) + ' ' + (C - draw).toFixed(2) + '"' +
+        ' stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')">' +
+        '<title>' + esc(it.k) + ' · ' + it.n + '편 · ' + pctText(it.n, data.total) + '</title></circle>';
+      off += len;
+    });
+  }
+  out += '<text x="' + cx + '" y="' + (cy + Math.round(size * 0.03)) + '" text-anchor="middle" style="font-family:\'JetBrains Mono\',monospace;font-size:' + Math.round(size * 0.21) + 'px;font-weight:700;fill:var(--ink)">' + data.eps + '</text>';
+  out += '<text x="' + cx + '" y="' + (cy + Math.round(size * 0.19)) + '" text-anchor="middle" style="font-family:Pretendard,sans-serif;font-size:10px;fill:var(--ink2)">발행 편</text>';
+  out += '</svg>';
+  return out;
+}
+function donutCard() {
+  var data = donutData(donutScope);
+  var scopeTxt = donutScope === 'all' ? '전체 발행' : monthLabel(monthKeyOf());
+  var h = '<div class="card donut">';
+  h += '<div class="donut-head"><div class="tt">' +
+    '<h3><span>◔</span> 감정 포트폴리오</h3>' +
+    '<div class="sub">' + esc(scopeTxt) + ' · 발행 ' + data.eps + '편</div></div>' +
+    '<div class="seg tiny" role="group" aria-label="집계 범위">' +
+      '<button data-donut-scope="month" class="' + (donutScope === 'month' ? 'on' : '') + '" aria-pressed="' + (donutScope === 'month') + '">이번 달</button>' +
+      '<button data-donut-scope="all" class="' + (donutScope === 'all' ? 'on' : '') + '" aria-pressed="' + (donutScope === 'all') + '">전체</button>' +
+    '</div></div>';
+
+  if (!data.eps) {
+    var t1 = donutScope === 'all' ? '아직 발행한 화가 없어요' : '이번 달 발행 기록이 아직 없어요';
+    var t2 = donutScope === 'all'
+      ? '<b>발행완료</b>로 옮긴 화가 쌓이면 감정 비중이 차곡차곡 채워져요.'
+      : '발행 기록이 쌓이면 감정 비중이 채워져요.';
+    h += '<div class="empty slim"><span class="big">' + t1 + '</span>' + t2 +
+      (donutScope === 'month' ? '<br><button class="btn sm" data-donut-scope="all" style="margin-top:9px">전체 발행 기준으로 보기</button>' : '') +
+      '</div>';
+  } else if (!data.total) {
+    h += '<div class="donut-wrap"><div class="donut-ring">' + donutSVG(data) + '</div>' +
+      '<div class="donut-legend">' +
+      '<div class="dl-row"><i style="background:#5E687C"></i><b>감정 미지정</b><span>' + data.eps + '편</span><em>100%</em></div>' +
+      '<p class="dl-hint">작가 구상의 <b>담을 감정</b>을 적으면 여기서 감정별 비중으로 나뉘어 보여요.</p>' +
+      '</div></div>';
+  } else {
+    h += '<div class="donut-wrap"><div class="donut-ring">' + donutSVG(data) + '</div><div class="donut-legend">';
+    data.items.forEach(function (it) {
+      h += '<div class="dl-row"><i style="background:' + it.color + '"></i><b>' + esc(it.k) + '</b><span>' + it.n + '편</span><em>' + pctText(it.n, data.total) + '</em></div>';
+    });
+    h += '</div></div>';
+    h += '<p class="dl-hint">발행한 화의 감정 태그 ' + data.total + '개 기준 · 한 화에 감정이 둘이면 둘 다 세요.</p>';
+  }
+  h += '</div>';
+  return h;
+}
+function renderDonut() {
+  var home = $('#homeDonut');
+  if (home) home.innerHTML = donutCard();
+  var dash = $('#dashDonut');
+  if (dash) dash.innerHTML = donutCard();
+}
+function setDonutScope(scope) {
+  donutScope = (scope === 'all') ? 'all' : 'month';
+  renderDonut();
+  if (openName === 'dash') renderDash();
+}
+
 /* ---------- 5.6 트렌드 소재 (X) ---------- */
 var K_TRENDS = 'mori_trends', K_TODOS = 'mori_todos';
 var trendData = null, todos = [];
@@ -2168,18 +2343,20 @@ function addTrendToIdeas(t) {
 function renderTrends() {
   var box = $('#trendList');
   if (!box) return;
-  var sub = $('#trendSub');
+  var sub = $('#trendSub'), cnt = $('#trendCount');
   trendData = loadTrends();
   if (!trendData || !trendData.items.length) {
-    box.innerHTML = '<div class="empty"><span class="big">아직 트렌드가 없어요</span>' +
-      '매일 08:00 · 15:00에 X 트렌드가 업데이트돼요.<br>' +
-      '<a class="btn primary sm" style="margin-top:10px" href="prompt:모리 만화 작업실 트렌드 소재 지금 불러와 줘">지금 불러오기</a></div>';
+    box.innerHTML = '<div class="empty slim"><span class="big">아직 트렌드가 없어요</span>' +
+      '매일 08:00 · 15:00에 X 트렌드가 업데이트돼요. 지금 보려면 오른쪽 위 <b>불러오기</b>를 누르세요.</div>';
     if (sub) sub.textContent = 'X 실시간 · 하루 두 번 (08:00 · 15:00)';
+    if (cnt) cnt.textContent = '0';
     return;
   }
   if (sub) sub.textContent = 'X 실시간 · ' + (trendData.updatedAt ? trendStamp(trendData.updatedAt) + ' 업데이트' : '업데이트 시각 없음');
   var stamp = trendData.updatedAt ? trendStamp(trendData.updatedAt) : '';
-  box.innerHTML = trendData.items.slice(0, 12).map(function (t) {
+  var items = trendData.items.slice(0, 12);
+  if (cnt) cnt.textContent = String(items.length);
+  box.innerHTML = items.map(function (t) {
     var cls = trendCatClass(t.category);
     var on = !!t.liked || !!trendIdeaOf(t);
     return '<article class="tcard ' + cls + '">' +
@@ -2649,7 +2826,7 @@ function bindEditor() {
     }
     saveEp(ep);
     $('#edSaveState').textContent = '저장됨 · ' + stamp();
-    renderChips(); renderPerf(); paintDecor();
+    renderChips(); renderPerf(); renderDonut(); paintDecor();
     toast(statusOf(ep.status).label + '으로 옮겼어요');
   });
   panel.addEventListener('input', function (ev) {
@@ -2802,6 +2979,7 @@ function renderDash() {
   Object.keys(emoCount).forEach(function (k) { emoTotal += emoCount[k]; });
 
   var html = '';
+  html += '<div class="donut-slot" id="dashDonut">' + donutCard() + '</div>';
   html += '<div class="stat-grid">' +
     '<div class="stat"><div class="k">📚 전체 만화</div><div class="v">' + eps.length + '<span style="font-size:12px;font-weight:400;color:var(--ink2)"> 편</span></div><div class="d">발행 ' + total + '편</div></div>' +
     '<div class="stat"><div class="k">⚠️ 비슷한 소재</div><div class="v">' + pairs.length + '<span style="font-size:12px;font-weight:400;color:var(--ink2)"> 쌍</span></div><div class="d">' + (pairs.length ? '확인해 보세요' : '겹침 없음') + '</div></div>' +
@@ -3130,6 +3308,14 @@ function importText(text) {
 /* ---------- 9. 패널 ---------- */
 var openName = null;
 var editorFrom = null;
+var TAB_OF = { board: 'board', editor: 'editor', dash: 'dash', archive: 'archive' };
+function setActiveTab(name) {
+  var active = TAB_OF[name] || 'home';
+  $$('#tabbar .tab').forEach(function (b) {
+    if (b.getAttribute('data-tab') === active) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+}
 function openPanel(name) {
   if (name === 'editor') { openEditor(editingId); return; }
   showPanel(name);
@@ -3146,6 +3332,7 @@ function showPanel(name) {
   el.scrollTop = 0;
   openName = name;
   document.body.style.overflow = 'hidden';
+  setActiveTab(name);
   if (name === 'board') { renderRecent(); renderBoard(); }
   if (name === 'dash') renderDash();
   if (name === 'archive') renderArchive();
@@ -3158,6 +3345,8 @@ function closePanel() {
   if (el) setTimeout(function () { if (!el.classList.contains('open')) el.hidden = true; }, 380);
   openName = null;
   document.body.style.overflow = '';
+  setActiveTab(null);
+  renderDonut();
   if (was === 'editor' && editorFrom) {
     var back = editorFrom;
     editorFrom = null;
@@ -3215,6 +3404,24 @@ function bindChrome() {
 /* ---------- 11. 이벤트 ---------- */
 function bindAll() {
   document.addEventListener('click', function (ev) {
+    var tabEl = ev.target.closest('[data-tab]');
+    if (tabEl) {
+      ev.preventDefault();
+      var tn = tabEl.getAttribute('data-tab');
+      if (tn === 'home') { closePanel(); }
+      else {
+        /* 탭 이동은 '돌아가기' 맥락을 남기지 않는다 */
+        openName = null; editorFrom = null;
+        openPanel(tn);
+      }
+      return;
+    }
+    var dscope = ev.target.closest('[data-donut-scope]');
+    if (dscope) {
+      ev.preventDefault();
+      setDonutScope(dscope.getAttribute('data-donut-scope'));
+      return;
+    }
     var openEl = ev.target.closest('[data-open]');
     if (openEl) {
       ev.preventDefault();
@@ -3274,6 +3481,7 @@ function renderAll() {
   renderHomeWarn();
   renderRecent();
   renderPerf();
+  renderDonut();
   paintDecor();
   renderDaebo();
   if (openName === 'board') renderBoard();
@@ -3305,6 +3513,7 @@ function init() {
   paintDecor();
   renderRecent();
   renderPerf();
+  renderDonut();
   renderTrends();
   renderDaebo();
   bindChrome();
