@@ -650,8 +650,8 @@ button.tag:hover{border-color:rgba(150,180,255,.6)}
   background:rgba(75,137,255,.12);border:1px solid rgba(120,160,255,.26);vertical-align:middle}
 .trail{
   display:flex;flex-direction:row;gap:9px;min-width:0;
-  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-left:2px;
-  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-left:2px;
+  touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
   padding:2px 12px 8px 2px;scrollbar-width:none;
 }
 .trail::-webkit-scrollbar{height:0}
@@ -2367,7 +2367,7 @@ function renderTrends() {
       (t.whyHot ? '<p class="whyhot">왜 떴나 — ' + esc(t.whyHot) + '</p>' : '') +
       '<div class="tfoot">' +
         (t.sourceUrl
-          ? '<a class="tsrc" href="' + esc(t.sourceUrl) + '" target="_blank" rel="noopener">출처 ↗</a>'
+          ? '<a class="tsrc" href="' + esc(t.sourceUrl) + '">출처 ↗</a>'
           : '<span class="tsrc">출처 없음</span>') +
         '<button class="heart' + (on ? ' on' : '') + '" data-like="' + esc(t.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
           ' aria-label="' + (on ? '이미 소재 대기함에 담음' : '소재 대기함에 담기') + '">' +
@@ -2378,6 +2378,8 @@ function renderTrends() {
 function bindTrends() {
   var box = $('#trendList');
   if (!box) return;
+  box.addEventListener('touchstart', function (ev) { ev.stopPropagation(); }, { passive: true });
+  box.addEventListener('touchmove', function (ev) { ev.stopPropagation(); }, { passive: true });
   box.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-like]');
     if (!b) return;
@@ -2948,7 +2950,7 @@ function chanInputs(ep, chan, label) {
     return '<label>' + mt.label + '<input type="number" inputmode="numeric" min="0" data-mchan="' + chan + '" data-mkey="' + mt.k + '" value="' + (m[mt.k] == null ? '' : m[mt.k]) + '" placeholder="—"></label>';
   }).join('');
   return '<div class="chanbox"><h6><i class="dot" style="width:8px;height:8px;border-radius:2px;background:var(--' + (chan === 'instagram' ? 'coral' : 'lav') + ')"></i>' + label +
-    (link ? ' <a href="' + esc(link) + '" target="_blank" rel="noopener" style="margin-left:auto;font-weight:600;text-decoration:underline;font-size:10.5px;color:var(--ink2)">게시물 열기 ↗</a>' : ' <span style="margin-left:auto;font-size:10px;opacity:.7">링크 없음</span>') +
+    (link ? ' <a href="' + esc(link) + '" style="margin-left:auto;font-weight:600;text-decoration:underline;font-size:10.5px;color:var(--ink2)">게시물 열기 ↗</a>' : ' <span style="margin-left:auto;font-size:10px;opacity:.7">링크 없음</span>') +
     '</h6><div class="grid">' + cells + '</div></div>';
 }
 
